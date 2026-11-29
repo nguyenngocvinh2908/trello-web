@@ -15,34 +15,22 @@ import LibraryAddIcon from '@mui/icons-material/LibraryAdd'
 import AbcIcon from '@mui/icons-material/Abc'
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined'
 import { useForm, Controller } from 'react-hook-form'
+import { FIELD_REQUIRED_MESSAGE, BOARD_VALIDATION_LIMITS, minMaxLengthRule } from '~/utils/validators'
+import { BOARD_TYPES } from '~/utils/constants'
 import { toast } from 'react-toastify'
-// import { createNewBoardAPI } from '~/apis'
-
-// Định nghĩa các loại quyền riêng tư của Board (khớp với validate ở Backend)
-const BOARD_TYPES = {
-  PUBLIC: 'public',
-  PRIVATE: 'private'
-}
+import { createNewBoardAPI } from '~/apis'
 
 /**
  * Component hiển thị nút "Create a new board" ở Sidebar kèm Modal tạo Board
  * @param {Function} afterCreateNewBoard - Callback gọi lại danh sách board ở trang cha sau khi tạo thành công
  */
+
 function SidebarCreateBoardModal({ afterCreateNewBoard }) {
   // State quản lý trạng thái đóng/mở của hộp thoại tạo Board
   const [isOpen, setIsOpen] = useState(false)
 
-  // Khởi tạo react-hook-form với giá trị mặc định
-  const {
-    control,
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors }
-  } = useForm({
+  const { control, register, handleSubmit, reset, formState: { errors } } = useForm({
     defaultValues: {
-      title: '',
-      description: '',
       type: BOARD_TYPES.PUBLIC
     }
   })
@@ -58,24 +46,20 @@ function SidebarCreateBoardModal({ afterCreateNewBoard }) {
 
   // Xử lý submit form tạo Board mới
   const submitCreateNewBoard = (data) => {
-    // toast.promise(
-    //   createNewBoardAPI(data),
-    //   {
-    //     pending: 'Creating new board...',
-    //     success: 'Board created successfully!'
-    //   }
-    // )
-    //   .then(() => {
-    //     // 1. Đóng modal và xóa trắng form
-    //     handleCloseModal()
-    //     // 2. Báo cho component cha (Boards/index.jsx) gọi lại API lấy danh sách board mới nhất
-    //     if (typeof afterCreateNewBoard === 'function') {
-    //       afterCreateNewBoard()
-    //     }
-    //   })
-    //   .catch(() => {
-    //     // Đã có Axios Interceptor tự động hiển thị toast.error nên chỉ cần chặn lỗi đỏ ở Console
-    //   })
+    toast.promise(
+      createNewBoardAPI(data), // Gọi API
+      {
+        pending: 'Creating new board...',
+        success: 'Board created successfully!'
+      }
+    )
+      .then(() => {
+        // 1. Đóng modal và xóa trắng form
+        handleCloseModal()
+        // 2. Báo cho component cha (Boards/index.jsx) gọi lại API lấy danh sách board mới nhất
+        afterCreateNewBoard()
+      })
+      .catch(() => {}) // Đã có Axios Interceptor tự động hiển thị toast.error nên chỉ cần chặn lỗi đỏ ở Console})
   }
 
   return (
@@ -109,13 +93,13 @@ function SidebarCreateBoardModal({ afterCreateNewBoard }) {
       <Dialog
         open={isOpen}
         onClose={handleCloseModal}
-        maxWidth="xs"
+        maxWidth="sm"
         fullWidth
         PaperProps={{
           sx: {
             borderRadius: 3.5,
             p: 0.5,
-            bgcolor: 'background.paper', // Tự động đồng bộ màu Light (#ffffff) và Dark (#34495e)
+            bgcolor: 'background.paper',
             border: '1px solid',
             borderColor: 'divider'
           }
@@ -141,9 +125,9 @@ function SidebarCreateBoardModal({ afterCreateNewBoard }) {
                 )
               }}
               {...register('title', {
-                required: 'Title is required.',
-                minLength: { value: 3, message: 'Min length is 3 characters.' },
-                maxLength: { value: 50, message: 'Max length is 50 characters.' }
+                required: FIELD_REQUIRED_MESSAGE,
+                minLength: minMaxLengthRule(BOARD_VALIDATION_LIMITS.TITLE_MIN, 'Min'),
+                maxLength: minMaxLengthRule(BOARD_VALIDATION_LIMITS.TITLE_MAX, 'Max')
               })}
               error={!!errors['title']}
               helperText={errors['title']?.message}
@@ -164,9 +148,9 @@ function SidebarCreateBoardModal({ afterCreateNewBoard }) {
                 )
               }}
               {...register('description', {
-                required: 'Description is required.',
-                minLength: { value: 3, message: 'Min length is 3 characters.' },
-                maxLength: { value: 255, message: 'Max length is 255 characters.' }
+                required: FIELD_REQUIRED_MESSAGE,
+                minLength: minMaxLengthRule(BOARD_VALIDATION_LIMITS.DESCRIPTION_MIN, 'Min'),
+                maxLength: minMaxLengthRule(BOARD_VALIDATION_LIMITS.DESCRIPTION_MAX, 'Max')
               })}
               error={!!errors['description']}
               helperText={errors['description']?.message}
@@ -187,8 +171,9 @@ function SidebarCreateBoardModal({ afterCreateNewBoard }) {
                   <RadioGroup {...field} row>
                     <FormControlLabel
                       value={BOARD_TYPES.PUBLIC}
-                      control={<Radio size="small" />}
+                      control={<Radio size="small"/>}
                       label="Public"
+                      checked
                     />
                     <FormControlLabel
                       value={BOARD_TYPES.PRIVATE}
