@@ -22,3 +22,16 @@ export const singleFileValidator = (file) => {
   }
   return null
 }
+
+// Validate Create Board
+export const BOARD_VALIDATION_LIMITS = {
+  TITLE_MIN: 3,
+  TITLE_MAX: 30,
+  DESCRIPTION_MIN: 3,
+  DESCRIPTION_MAX: 255
+}
+
+export const minMaxLengthRule = (limits, nameLimit) => ({
+  value: limits,
+  message: `${nameLimit} length is ${limits} characters.`
+})

@@ -1,6 +1,5 @@
 import React, { useState } from 'react'
 import { useColorScheme } from '@mui/material/styles'
-import Typography from '@mui/material/Typography'
 import Menu from '@mui/material/Menu'
 import MenuItem from '@mui/material/MenuItem'
 import ListItemText from '@mui/material/ListItemText'
@@ -27,12 +26,13 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
 import { useConfirm } from 'material-ui-confirm'
-import { createNewCardAPI, deleteColumnDetailsAPI } from '~/apis/index'
+import { createNewCardAPI, deleteColumnDetailsAPI, updateColumnDetailsAPI } from '~/apis/index'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   updateCurrentActiveBoard,
   selectCurrentActiveBoard
 } from '~/redux/activeBoard/activeBoardSlice'
+import ToggleFocusInput from '~/components/Form/ToggleFocusInput'
 
 function Column({ column }) {
   const { mode } = useColorScheme()
@@ -146,6 +146,26 @@ function Column({ column }) {
     }
   }
 
+  // Func Update Column Title
+  const onUpdateColumnTitle = (newTitle) => {
+    // Gọi API updateColumnDetailsAPI và xử lý dữ liệu board trong redux
+    toast.promise(
+      updateColumnDetailsAPI(column._id, { title: newTitle }),
+      {
+        pending: 'Updating column title...',
+        success: 'Column title updated successfully!'
+      }
+    ).then(() => {
+      // Clone sâu state board từ Redux trước khi chỉnh sửa
+      const newBoard = cloneDeep(board)
+      const columnToUpdate = newBoard.columns.find((c) => c._id === column._id)
+      if (columnToUpdate) columnToUpdate.title = newTitle
+
+      // Cập nhật lại activeBoard trong Redux Store
+      dispatch(updateCurrentActiveBoard(newBoard))
+    })
+  }
+
   return (
     // Phải bọc div ở dây vì vấn đề chiều cao của column khi kéo thả sẽ bị bug
     <div ref={setNodeRef} style={dndKitColumnstyle} { ...attributes }>
@@ -172,7 +192,7 @@ function Column({ column }) {
             justifyContent: 'space-between'
           }}
         >
-          <Typography variant="h6" sx={{ fontWeight: 'bold', fontSize: '1rem' }}>{column?.title}</Typography>
+          <ToggleFocusInput value={column?.title} onChangedValue={onUpdateColumnTitle} data-no-dnd='true' />
           <Box>
             <Tooltip title="More Options">
               <ExpandMoreIcon
