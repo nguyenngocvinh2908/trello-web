@@ -14,13 +14,13 @@ import {
   updateCurrentActiveBoard,
   selectCurrentActiveBoard
 } from '~/redux/activeBoard/activeBoardSlice'
+
 import { useDispatch, useSelector } from 'react-redux'
+import ActiveCard from '~/components/Modal/ActiveCard/ActiveCard'
 
 function Board() {
   const dispatch = useDispatch()
-  // Không dùng state của componet mà dùng state của redux
-  // const [board, setBoard] = useState(null)
-  // Lấy dữ liệu board trực tiếp từ Redux Store
+
   const board = useSelector(selectCurrentActiveBoard)
   // useParams() trả về props
   const { boardId } = useParams()
@@ -101,6 +101,12 @@ function Board() {
 
   return (
     <Container disableGutters maxWidth={false} sx={{ height: '100vh' }}>
+      {/* Modal Active Card, check đóng mở theo điều kiện có tồn tại data activeCard lưu trong redux hay không thì mới render.
+          Mỗi thời điểm chỉ tổn tại một cái Modal Card đang active
+      */}
+      <ActiveCard />
+
+      {/* Các thành phần còn lại của Board Details */}
       <AppBar />
       <BoardBar board={board} />
       <BoardContent

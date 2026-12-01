@@ -20,6 +20,8 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'react-toastify'
 import { FIELD_REQUIRED_MESSAGE, singleFileValidator } from '~/utils/validators'
 import FieldErrorAlert from '~/components/Form/FieldErrorAlert'
+import VisuallyHiddenInput from '~/components/Form/VisuallyHiddenInput'
+
 
 function AccountTab() {
   const dispatch = useDispatch()
@@ -97,12 +99,7 @@ function AccountTab() {
                 }}
               >
                 <PhotoCameraIcon sx={{ fontSize: 16 }} />
-                <input
-                  type="file"
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  onChange={uploadAvatar}
-                />
+                <VisuallyHiddenInput onChange={uploadAvatar} type="file"/>
               </IconButton>
             </Tooltip>
           }
