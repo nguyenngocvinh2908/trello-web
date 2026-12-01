@@ -28,7 +28,7 @@ function App() {
     <Routes>
       {/* Các route chỉ truy cập được KHI ĐÃ ĐĂNG NHẬP */}
       <Route element={<ProtectedRoute user={currentUser} />}>
-        <Route path="/" element={<Navigate to="/boards/6af1704dfa8ef4052eb39048" replace={true} />} />
+        <Route path="/" element={<Navigate to="/boards" replace={true} />} />
         <Route path="/boards/:boardId" element={<Board />} />
         <Route path="/boards" element={<Boards />} />
         <Route path="/settings" element={<Navigate to="/settings/account" replace={true} />} />

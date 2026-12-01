@@ -123,7 +123,7 @@ function Boards() {
             </Box>
 
             {/* Trường hợp 1: Đang gọi API tải dữ liệu */}
-            {!boards && <PageLoadingSpinner caption={'Loading Boards...'} variableWidth='initial' variableHeight='initial'/>}
+            {!boards && <PageLoadingSpinner caption={'Loading Boards...'} sx={{ width: 'initial', height: 'initial' }} />}
 
             {/* Trường hợp 2: Đã tải xong nhưng user chưa có Board nào */}
             {boards?.length === 0 && (

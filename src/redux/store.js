@@ -1,6 +1,7 @@
 import { configureStore, combineReducers } from '@reduxjs/toolkit'
 import { activeBoardReducer } from './activeBoard/activeBoardSlice'
 import { userReducer } from './user/userSlice'
+import { activeCardReducer } from './activeCard/activeCardSlice'
 // Cấu hình redux-persist
 import { persistReducer } from 'redux-persist'
 import storage from 'redux-persist/lib/storage' // Mặc định lưu vào localStorage
@@ -19,7 +20,8 @@ const rootPersistConfig = {
 // Combine các reducers trong dự án
 const reducers = combineReducers({
   activeBoard: activeBoardReducer,
-  user: userReducer
+  user: userReducer,
+  activeCard: activeCardReducer
 })
 
 // Thực hiện persist Reducer

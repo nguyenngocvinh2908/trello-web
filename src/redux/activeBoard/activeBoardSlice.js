@@ -34,6 +34,25 @@ export const activeBoardSlice = createSlice({
       // ...
       // Cập nhật lại dữ liệu vào Redux Store (Immer cho phép gán trực tiếp)
       state.currentActiveBoard = fullBoard
+    },
+
+    // Cập nhật dữ liệu một Card(ActiveCard) cụ thể nằm trong currentActiveBoard
+    updateCardInBoard: (state, action) => {
+      // Dữ liệu Card mới nhất trả về từ API updateCardDetailsAPI
+      const incomingCard = action.payload
+
+      // 1. Tìm Column đang chứa Card cần cập nhật
+      const column = state.currentActiveBoard.columns.find((column) => column._id === incomingCard.columnId)
+      if (column) {
+        // 2. Tìm đúng Card trong mảng cards của Column đó
+        const card = column.cards.find((card) => card._id === incomingCard._id)
+        if (card) {
+          // 3. Ghi đè toàn bộ các trường mới (title, cover, description, memberIds, comments...)
+          Object.keys(incomingCard).forEach((key) => {
+            card[key] = incomingCard[key]
+          })
+        }
+      }
     }
   },
   // ExtraReducers: Hứng kết quả trả về từ các hàm createAsyncThunk (nơi xử lý dữ liệu bất đồng bộ)
@@ -42,7 +61,8 @@ export const activeBoardSlice = createSlice({
       // action.payload chính là response.data trả về từ fetchBoardDetailsAPI
       let board = action.payload
 
-      // Xử lý dữ liệu, nếu cần thiết
+      // Thành viên trong board sẽ là gộp lại 2 mảng ownerIds và memberIds
+      board.FE_allUsers = board.owners.concat(board.members)
 
       // Sắp xếp thứ tự các column trước khi lưu vào Redux
       board.columns = mapOrder(board.columns, board.columnOrderIds, '_id')
@@ -63,7 +83,7 @@ export const activeBoardSlice = createSlice({
 
 // Export Actions: Là nơi dành cho các component gọi thông qua dispatch() tới nó để cập nhật lại dữ liệu thông qua reducer(chạy đồng bộ)
 // Để ý ở trên thì activeBoardSlice ko có thuộc tính actions nào cả, bởi vì những cái action này đơn giản là được thằng redux đc tạo tự dộng theo tên của reducer.
-export const { updateCurrentActiveBoard } = activeBoardSlice.actions
+export const { updateCurrentActiveBoard, updateCardInBoard } = activeBoardSlice.actions
 
 // Selectors: Là nơi dành cho các componets bên dưới gọi bằng hook useSelector() để lấy dữ liệu trong kho redux store ra sử dụng
 export const selectCurrentActiveBoard = (state) => {
