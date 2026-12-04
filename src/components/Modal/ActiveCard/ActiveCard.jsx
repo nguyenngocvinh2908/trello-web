@@ -133,7 +133,17 @@ function ActiveCard() {
   }
 
   // Thêm bình luận mới vào Card
-  const onAddCardComment = async (commentToAdd) => { await callApiUpdateCard({ commentToAdd })}
+  const handleUpdateCommentCount = (step) => {
+    const nextCount = Math.max(0, (activeCard?.commentCount || 0) + step)
+    const updatedCard = {
+      ...activeCard,
+      commentCount: nextCount
+    }
+
+    // Cập nhật lại số lượng trên cả Modal lẫn thẻ Card ngoài Board
+    dispatch(updateCurrentActiveCard(updatedCard))
+    dispatch(updateCardInBoard(updatedCard))
+  }
 
   // Thêm hoặc gỡ thành viên tham gia Card
   // const onUpdateCardMembers = (incomingMemberInfo) => {
@@ -155,7 +165,7 @@ function ActiveCard() {
           position: 'relative',
           width: { xs: '95%', md: 900 },
           maxWidth: 900,
-          bgcolor: 'background.paper', // #ffffff (Light) | #34495e (Dark)
+          bgcolor: 'background.paper',
           color: 'text.primary',
           border: '1px solid',
           borderColor: 'divider',
@@ -248,8 +258,10 @@ function ActiveCard() {
                 </Typography>
               </Box>
               <CardActivitySection
-                cardComments={activeCard?.comments}
-                onAddCardComment={onAddCardComment}
+                key={activeCard?._id}
+                cardId={activeCard?._id}
+                boardId={activeCard?.boardId}
+                onUpdateCommentCount={handleUpdateCommentCount}
               />
             </Box>
           </Grid>

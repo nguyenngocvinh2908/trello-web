@@ -79,3 +79,28 @@ export const refreshTokenAPI = async () => {
   const response = await authorizedAxiosInstance.get(`${API_ROOT}/v1/users/refresh_token`)
   return response.data
 }
+
+// *Comments*
+// Lấy danh sách bình luận theo cardId (có phân trang)
+export const fetchCardCommentsAPI = async (cardId) => {
+  const response = await authorizedAxiosInstance.get(`${API_ROOT}/v1/comments?cardId=${cardId}`)
+  return response.data
+}
+
+// Tạo bình luận mới cho Card
+export const createNewCommentAPI = async (data) => {
+  const response = await authorizedAxiosInstance.post(`${API_ROOT}/v1/comments`, data)
+  return response.data
+}
+
+// Chỉnh sửa nội dung bình luận
+export const updateCommentAPI = async (commentId, data) => {
+  const response = await authorizedAxiosInstance.patch(`${API_ROOT}/v1/comments/${commentId}`, data)
+  return response.data
+}
+
+// Xóa bình luận
+export const deleteCommentAPI = async (commentId) => {
+  const response = await authorizedAxiosInstance.delete(`${API_ROOT}/v1/comments/${commentId}`)
+  return response.data
+}
