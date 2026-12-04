@@ -1,51 +1,104 @@
-import React from 'react'
+import { React, useState, useEffect } from 'react'
+import moment from 'moment'
 import Box from '@mui/material/Box'
 import Typography from '@mui/material/Typography'
 import Avatar from '@mui/material/Avatar'
 import TextField from '@mui/material/TextField'
 import Tooltip from '@mui/material/Tooltip'
+import Button from '@mui/material/Button'
+import IconButton from '@mui/material/IconButton'
+import EditIcon from '@mui/icons-material/Edit'
+import DeleteIcon from '@mui/icons-material/Delete'
 import { useSelector } from 'react-redux'
 import { selectCurrentUser } from '~/redux/user/userSlice'
+import PageLoadingSpinner from '~/components/Loading/PageLoadingSpiner'
+import {
+  fetchCardCommentsAPI,
+  createNewCommentAPI,
+  updateCommentAPI,
+  deleteCommentAPI
+} from '~/apis'
 
-// Hàm định dạng mốc thời gian bình luận gọn nhẹ (không cần cài thêm thư viện ngoài)
-const formatCommentTime = (timestamp) => {
-  if (!timestamp) return ''
-  return new Date(timestamp).toLocaleString('en-US', {
-    dateStyle: 'medium',
-    timeStyle: 'short'
-  })
-}
-
-/**
- * Component hiển thị ô nhập bình luận và danh sách lịch sử bình luận của Card
- * @param {Array} cardComments - Mảng các bình luận của Card (mới nhất nằm đầu mảng)
- * @param {Function} onAddCardComment - Callback gọi API thêm bình luận mới
- */
-function CardActivitySection({ cardComments = [], onAddCardComment }) {
+function CardActivitySection({ cardId, boardId, onUpdateCommentCount }) {
   const currentUser = useSelector(selectCurrentUser)
 
-  // Nhấn Enter để gửi bình luận (Shift + Enter để xuống dòng)
+  const [comments, setComments] = useState([])
+  const [isLoading, setIsLoading] = useState(Boolean(cardId))
+
+  // State phục vụ chỉnh sửa bình luận tại chỗ
+  const [editingCommentId, setEditingCommentId] = useState(null)
+  const [editingContent, setEditingContent] = useState('')
+
+  // Lấy toàn bộ bình luận của Card khi mở Modal
+  useEffect(() => {
+    if (!cardId) return
+
+    let isCancelled = false
+
+    fetchCardCommentsAPI(cardId)
+      .then((res) => {
+        if (isCancelled) return
+        setComments(res || [])
+      })
+      .finally(() => {
+        if (!isCancelled) setIsLoading(false)
+      })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [cardId])
+
+  // Gửi bình luận mới khi nhấn Enter
   const handleAddCardComment = (event) => {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
-      if (!event.target?.value?.trim()) return
-
-      const commentToAdd = {
-        userAvatar: currentUser?.avatar,
-        userDisplayName: currentUser?.displayName,
-        content: event.target.value.trim()
+      const content = event.target?.value?.trim()
+      if (!content) {
+        event.target.value = ''
+        return
       }
 
-      onAddCardComment(commentToAdd).then(() => {event.target.value = ''})
+      createNewCommentAPI({ boardId, cardId, content }).then((newComment) => {
+        setComments((prev) => [newComment, ...prev])
+        onUpdateCommentCount?.(1)
+        event.target.value = ''
+      })
     }
+  }
+
+  // Lưu nội dung bình luận sau khi chỉnh sửa
+  const handleSaveEditComment = (commentId) => {
+    const trimmedContent = editingContent.trim()
+    if (!trimmedContent) return
+
+    updateCommentAPI(commentId, { content: trimmedContent }).then((updatedComment) => {
+      setComments((prev) =>
+        prev.map((c) =>
+          c._id === commentId
+            ? { ...c, content: updatedComment.content, updatedAt: updatedComment.updatedAt }
+            : c
+        )
+      )
+      setEditingCommentId(null)
+      setEditingContent('')
+    })
+  }
+
+  // Xóa bình luận chính chủ
+  const handleDeleteComment = (commentId) => {
+    deleteCommentAPI(commentId).then(() => {
+      setComments((prev) => prev.filter((c) => c._id !== commentId))
+      onUpdateCommentCount?.(-1)
+    })
   }
 
   return (
     <Box sx={{ mt: 1 }}>
-      {/* Ô nhập bình luận mới của user đang đăng nhập */}
+      {/* Ô nhập bình luận mới */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
         <Avatar
-          sx={{ width: 36, height: 36, cursor: 'pointer' }}
+          sx={{ width: 36, height: 36 }}
           alt={currentUser?.displayName}
           src={currentUser?.avatar}
         />
@@ -65,8 +118,24 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
         />
       </Box>
 
-      {/* Hiển thị thông báo nếu Card chưa có bình luận nào */}
-      {cardComments.length === 0 && (
+      {/* Loading khi đang tải danh sách bình luận */}
+      {isLoading && (
+        <PageLoadingSpinner
+          caption="Loading comments..."
+          sx={{
+            width: '100%',
+            height: 'auto',
+            py: 2,
+            '& .MuiCircularProgress-root': {
+              width: '24px !important',
+              height: '24px !important'
+            }
+          }}
+        />
+      )}
+
+      {/* Hiển thị thông báo khi chưa có bình luận */}
+      {!isLoading && comments.length === 0 && (
         <Typography
           sx={{
             pl: '48px',
@@ -79,49 +148,132 @@ function CardActivitySection({ cardComments = [], onAddCardComment }) {
         </Typography>
       )}
 
-      {/* Danh sách các bình luận của Card */}
-      {cardComments.map((comment, index) => (
-        <Box
-          sx={{ display: 'flex', gap: 1.5, width: '100%', mb: 2 }}
-          key={comment?._id || `${comment?.commentedAt}-${index}`}
-        >
-          <Tooltip title={comment?.userDisplayName}>
-            <Avatar
-              sx={{ width: 36, height: 36, cursor: 'pointer' }}
-              alt={comment?.userDisplayName}
-              src={comment?.userAvatar}
-            />
-          </Tooltip>
+      {/* Box bọc toàn bộ danh sách bình luận có thanh cuộn riêng */}
+      {!isLoading && comments.length > 0 && (
+        <Box sx={{ p: '0px 10px ' }}>
+          <Box
+            sx={{
+              maxHeight: '320px',
+              overflowY: 'auto',
+              pr: 1,
+              '&::-webkit-scrollbar': { width: '6px' },
+              '&::-webkit-scrollbar-thumb': {
+                backgroundColor: 'divider',
+                borderRadius: '4px'
+              },
+              '&::-webkit-scrollbar-track': { m: 1 }
+            }}
+          >
+            {comments.map((comment) => {
+              const isOwner = comment?.userId === currentUser?._id
+              const isEditing = editingCommentId === comment?._id
 
-          <Box sx={{ width: 'inherit' }}>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, mb: 0.5 }}>
-              <Typography variant="span" sx={{ fontWeight: 700, fontSize: '14px' }}>
-                {comment?.userDisplayName}
-              </Typography>
-              <Typography variant="span" sx={{ fontSize: '12px', color: 'text.secondary' }}>
-                {formatCommentTime(comment?.commentedAt)}
-              </Typography>
-            </Box>
+              return (
+                <Box
+                  sx={{ display: 'flex', gap: 1.5, width: '100%', mb: 2, '&:last-child': { mb: 0 } }}
+                  key={comment?._id}
+                >
+                  <Tooltip title={comment?.user?.displayName}>
+                    <Avatar
+                      sx={{ width: 36, height: 36 }}
+                      alt={comment?.user?.displayName}
+                      src={comment?.user?.avatar}
+                    />
+                  </Tooltip>
 
-            <Box
-              sx={{
-                display: 'block',
-                bgcolor: 'background.default',
-                color: 'text.primary',
-                p: '10px 14px',
-                borderRadius: '8px',
-                border: '1px solid',
-                borderColor: 'divider',
-                wordBreak: 'break-word',
-                whiteSpace: 'pre-wrap',
-                fontSize: '14px'
-              }}
-            >
-              {comment?.content}
-            </Box>
+                  <Box sx={{ flex: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1 }}>
+                        <Typography variant="span" sx={{ fontWeight: 700, fontSize: '14px' }}>
+                          {comment?.user?.displayName}
+                        </Typography>
+                        <Typography variant="span" sx={{ fontSize: '12px', color: 'text.secondary' }}>
+                          {moment(comment?.createdAt).format('llll')}
+                          {comment?.updatedAt ? ' (edited)' : ''}
+                        </Typography>
+                      </Box>
+
+                      {/* Nút sửa/xóa chỉ hiện với người tạo bình luận */}
+                      {isOwner && !isEditing && (
+                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setEditingCommentId(comment._id)
+                              setEditingContent(comment.content)
+                            }}
+                            sx={{
+                              '&:hover': {
+                                color: 'success.main'
+                              }
+                            }}
+                          >
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                          <IconButton
+                            size="small"
+                            onClick={() => handleDeleteComment(comment._id)}
+                            sx={{
+                              '&:hover': {
+                                color: 'error.main'
+                              }
+                            }}
+                          >
+                            <DeleteIcon fontSize="inherit" />
+                          </IconButton>
+                        </Box>
+                      )}
+                    </Box>
+
+                    {isEditing ? (
+                      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                        <TextField
+                          fullWidth
+                          size="small"
+                          multiline
+                          value={editingContent}
+                          onChange={(e) => setEditingContent(e.target.value)}
+                          sx={{ bgcolor: 'background.default', borderRadius: '8px' }}
+                        />
+                        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                          <Button size="small" color="inherit" onClick={() => setEditingCommentId(null)}>
+                            Cancel
+                          </Button>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            disableElevation
+                            onClick={() => handleSaveEditComment(comment._id)}
+                          >
+                            Save
+                          </Button>
+                        </Box>
+                      </Box>
+                    ) : (
+                      <Box
+                        sx={{
+                          display: 'block',
+                          bgcolor: 'background.default',
+                          color: 'text.primary',
+                          p: '10px 14px',
+                          borderRadius: '8px',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          wordBreak: 'break-word',
+                          whiteSpace: 'pre-wrap',
+                          fontSize: '14px'
+                        }}
+                      >
+                        {comment?.content}
+                      </Box>
+                    )}
+                  </Box>
+                </Box>
+              )
+            })}
           </Box>
         </Box>
-      ))}
+      )}
     </Box>
   )
 }

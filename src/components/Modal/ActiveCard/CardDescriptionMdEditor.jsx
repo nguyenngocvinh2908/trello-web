@@ -1,4 +1,5 @@
-import { React, useState, useEffect } from 'react'
+import React from 'react'
+import { useState, useEffect } from 'react'
 import { useColorScheme } from '@mui/material/styles'
 import MDEditor from '@uiw/react-md-editor'
 import rehypeSanitize from 'rehype-sanitize'
@@ -91,27 +92,30 @@ function CardDescriptionMdEditor({
           >
             Edit
           </Button>
-
-          <Box
-            data-color-mode={mode}
-            sx={{
-              cursor: 'pointer',
-              borderRadius: '8px',
-              overflow: 'hidden',
-              border: '1px solid',
-              borderColor: 'divider'
-            }}
-          >
-            <MDEditor.Markdown
-              source={cardDescription || 'Add a more detailed description...'}
-              style={{
-                whiteSpace: 'pre-wrap',
-                padding: '14px 16px',
-                minHeight: '80px',
-                backgroundColor: 'transparent',
-                color: cardDescription ? 'inherit' : '#8c9ba5'
+          <Box sx={{ borderRadius: '8px', border: '1px solid', borderColor: 'divider', p: '0 6px' }}>
+            <Box
+              data-color-mode={mode}
+              sx={{
+                maxHeight: '480px',
+                overflowY: 'auto',
+                '&::-webkit-scrollbar-thumb': {
+                  backgroundColor: 'divider',
+                  borderRadius: '4px'
+                },
+                '&::-webkit-scrollbar-track': { m: 1 }
               }}
-            />
+            >
+              <MDEditor.Markdown
+                source={cardDescription || 'Add a more detailed description...'}
+                style={{
+                  whiteSpace: 'pre-wrap',
+                  padding: '14px 10px',
+                  minHeight: '80px',
+                  backgroundColor: 'transparent',
+                  color: cardDescription ? 'inherit' : '#8c9ba5'
+                }}
+              />
+            </Box>
           </Box>
         </Box>
       )}
