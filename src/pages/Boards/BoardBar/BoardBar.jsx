@@ -7,11 +7,10 @@ import AddToDriveIcon from '@mui/icons-material/AddToDrive'
 import BoltIcon from '@mui/icons-material/Bolt'
 import FilterListIcon from '@mui/icons-material/FilterList'
 import Tooltip from '@mui/material/Tooltip'
-import Button from '@mui/material/Button'
-import PersonAddIcon from '@mui/icons-material/PersonAdd'
 import { useColorScheme } from '@mui/material/styles'
 import * as formatters from '~/utils/formatters'
 import BoardUserGroup from './BoardUserGroup'
+import InviteBoardUser from './InviteBoardUser'
 
 const MENU_STYLES = {
   color: 'white',
@@ -78,13 +77,9 @@ function BoardBar({ board }) {
       </Box>
       {/* Box User Group */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Button
-          variant="outlined"
-          startIcon={<PersonAddIcon />}
-          sx={{ color: 'white', borderColor: 'white', '&:hover': { borderColor: 'white' } }}
-        >
-          Invite
-        </Button>
+        {/* Xử lý hiển thị nút Invite */}
+        <InviteBoardUser boardId={board._id} />
+        {/* Xử lý hiển thị nhóm người dùng */}
         <BoardUserGroup boardUsers={board.FE_allUsers} />
       </Box>
     </Box>

@@ -104,3 +104,9 @@ export const deleteCommentAPI = async (commentId) => {
   const response = await authorizedAxiosInstance.delete(`${API_ROOT}/v1/comments/${commentId}`)
   return response.data
 }
+
+// ** Invitations
+export const inviteUserToBoardAPI = async (data) => {
+  const response = await authorizedAxiosInstance.post(`${API_ROOT}/v1/invitations/board`, data)
+  return response.data
+}
