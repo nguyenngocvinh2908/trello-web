@@ -32,6 +32,12 @@ const theme = extendTheme({
         trello: {
           appBarBg: '#0764c0',
           boardContentBg: '#1976d2'
+        },
+        customShadows: {
+          popover: '0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06)',
+          card: '0 1px 2px rgba(15, 23, 42, 0.08)',
+          cardHover: '0 6px 16px -4px rgba(15, 23, 42, 0.14)',
+          modal: '0 24px 48px -12px rgba(15, 23, 42, 0.22)'
         }
       }
     },
@@ -49,6 +55,12 @@ const theme = extendTheme({
         trello: {
           appBarBg: '#2c3e50',
           boardContentBg: '#34495e'
+        },
+        customShadows: {
+          popover: '0 16px 36px -6px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4)',
+          card: '0 1px 2px rgba(0, 0, 0, 0.35)',
+          cardHover: '0 6px 16px -4px rgba(0, 0, 0, 0.55)',
+          modal: '0 24px 48px -12px rgba(0, 0, 0, 0.75)'
         }
       }
     }
@@ -71,12 +83,39 @@ const theme = extendTheme({
         }
       }
     },
+    MuiPopover: {
+      styleOverrides: {
+        paper: ({ theme }) => ({
+          borderRadius: '14px',
+          border: `1px solid ${theme.vars.palette.divider}`,
+          overflow: 'hidden',
+          boxShadow: theme.palette.customShadows.popover
+        })
+      }
+    },
     MuiPaper: {
       styleOverrides: {
         root: {
           // Tắt lớp phủ trắng mờ mặc định của MUI Dark Mode để giữ đúng màu #34495e
           backgroundImage: 'none'
         }
+      }
+    },
+    MuiIconButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          transition: 'background-color 0.2s ease, color 0.2s ease, transform 0.15s ease',
+          '&:hover': {
+            backgroundColor: theme.palette.action.hover
+          },
+          // Tự động áp dụng nền hover trắng mờ cho mọi IconButton nằm bên trong AppBar
+          '.MuiAppBar-root &': {
+            color: '#ffffff',
+            '&:hover': {
+              backgroundColor: 'rgba(255, 255, 255, 0.14)'
+            }
+          }
+        })
       }
     },
     MuiButton: {

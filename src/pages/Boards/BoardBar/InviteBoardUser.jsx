@@ -79,18 +79,7 @@ function InviteBoardUser({ boardId }) {
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{
           paper: {
-            sx: (theme) => ({
-              mt: 1.25,
-              width: '400px',
-              borderRadius: '14px',
-              border: '1px solid',
-              borderColor: 'divider',
-              boxShadow:
-                theme.palette.mode === 'dark'
-                  ? '0 16px 36px -6px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.4)'
-                  : '0 16px 36px -6px rgba(15, 23, 42, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.06)',
-              overflow: 'hidden'
-            })
+            sx: ({ mt: 1.25, width: '400px' })
           }
         }}
       >
