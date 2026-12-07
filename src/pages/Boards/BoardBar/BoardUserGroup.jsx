@@ -70,13 +70,7 @@ function BoardUserGroup({ boardUsers = [], limit = 6 }) {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{
           paper: {
-            sx: {
-              mt: 1,
-              borderRadius: 2.5,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper'
-            }
+            sx: { mt: 1 }
           }
         }}
       >

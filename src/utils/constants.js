@@ -6,6 +6,12 @@ export const DEFAULT_ITEMS_PER_PAGE = 8
 
 // Định nghĩa các loại quyền riêng tư của Board
 export const BOARD_TYPES = {
-  PUBLIC: 'public',
-  PRIVATE: 'private'
+  PUBLIC: 'PUBLIC',
+  PRIVATE: 'PRIVATE'
+}
+
+export const BOARD_INVITATION_STATUS = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
 }
