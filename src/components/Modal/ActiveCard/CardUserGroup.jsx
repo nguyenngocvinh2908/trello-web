@@ -9,6 +9,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import { alpha } from '@mui/material/styles'
 import { useSelector } from 'react-redux'
 import { selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { CARD_MEMBER_ACTIONS } from '~/utils/constants'
 
 import {
   usePopupState,
@@ -16,10 +17,6 @@ import {
   bindPopover
 } from 'material-ui-popup-state/hooks'
 
-const CARD_MEMBER_ACTIONS = {
-  ADD: 'ADD',
-  REMOVE: 'REMOVE'
-}
 
 /**
  * Component hiển thị và thêm/xóa thành viên tham gia Card
@@ -36,17 +33,13 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
   // Lấy toàn bộ thành viên của Board hiện tại từ Redux để đối chiếu thông tin user
   const board = useSelector(selectCurrentActiveBoard)
 
-  const FE_CardMembers = cardMemberIds
-    .map((id) => board?.FE_allUsers?.find((u) => u._id === id))
-    .filter(Boolean)
+  const FE_CardMembers = cardMemberIds.map((id) => board?.FE_allUsers?.find((u) => u._id === id)).filter(Boolean)
 
   // Bật/tắt trạng thái tham gia Card của một thành viên khi bấm vào Avatar trong Popover
   const handleUpdateCardMembers = (user) => {
     const incomingMemberInfo = {
       userId: user._id,
-      action: cardMemberIds.includes(user._id)
-        ? CARD_MEMBER_ACTIONS.REMOVE
-        : CARD_MEMBER_ACTIONS.ADD
+      action: cardMemberIds.includes(user._id) ? CARD_MEMBER_ACTIONS.REMOVE : CARD_MEMBER_ACTIONS.ADD
     }
 
     onUpdateCardMembers(incomingMemberInfo)

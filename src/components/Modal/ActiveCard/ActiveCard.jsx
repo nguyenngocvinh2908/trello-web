@@ -70,11 +70,6 @@ const SidebarItem = styled(Box)(({ theme }) => ({
   }
 }))
 
-// const CARD_MEMBER_ACTIONS = {
-//   ADD: 'ADD',
-//   REMOVE: 'REMOVE'
-// }
-
 function ActiveCard() {
   const dispatch = useDispatch()
   const activeCard = useSelector(selectCurrentActiveCard)
@@ -146,9 +141,9 @@ function ActiveCard() {
   }
 
   // Thêm hoặc gỡ thành viên tham gia Card
-  // const onUpdateCardMembers = (incomingMemberInfo) => {
-  //   callApiUpdateCard({ incomingMemberInfo })
-  // }
+  const onUpdateCardMembers = (incomingMemberInfo) => {
+    callApiUpdateCard({ incomingMemberInfo })
+  }
 
   // Kiểm tra user hiện tại đã tham gia Card này chưa (để ẩn/hiện nút Join)
   // const isCurrentUserJoined = activeCard?.memberIds?.includes(currentUser?._id)
@@ -229,7 +224,7 @@ function ActiveCard() {
               </Typography>
               <CardUserGroup
                 cardMemberIds={activeCard?.memberIds}
-                // onUpdateCardMembers={onUpdateCardMembers}
+                onUpdateCardMembers={onUpdateCardMembers}
               />
             </Box>
 
