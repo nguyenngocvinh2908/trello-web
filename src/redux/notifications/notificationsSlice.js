@@ -24,6 +24,14 @@ export const updateBoardInvitationAPI = createAsyncThunk(
   }
 )
 
+export const markInvitationsAsReadAPI = createAsyncThunk(
+  'notifications/markInvitationsAsReadAPI',
+  async () => {
+    const response = await authorizedAxiosInstance.patch(`${API_ROOT}/v1/invitations/mark-as-read`)
+    return response.data
+  }
+)
+
 export const notificationsSlice = createSlice({
   name: 'notifications',
   initialState,
@@ -53,7 +61,12 @@ export const notificationsSlice = createSlice({
       )
       if (getInvitation) {
         getInvitation.boardInvitation = incomingInvitation.boardInvitation
+        getInvitation.isRead = true
       }
+    })
+
+    builder.addCase(markInvitationsAsReadAPI.pending, (state) => {
+      state.currentNotifications?.forEach((n) => n.isRead = true )
     })
   }
 })
