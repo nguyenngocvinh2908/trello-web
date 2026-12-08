@@ -11,6 +11,9 @@ import { useColorScheme } from '@mui/material/styles'
 import * as formatters from '~/utils/formatters'
 import BoardUserGroup from './BoardUserGroup'
 import InviteBoardUser from './InviteBoardUser'
+import { useSelector } from 'react-redux'
+import { selectCurrentActiveBoard } from '~/redux/activeBoard/activeBoardSlice'
+import { selectCurrentUser } from '~/redux/user/userSlice'
 
 const MENU_STYLES = {
   color: 'white',
@@ -26,6 +29,10 @@ const MENU_STYLES = {
 
 function BoardBar({ board }) {
   const { mode } = useColorScheme()
+  const activeBoard = useSelector(selectCurrentActiveBoard)
+  const currentUser = useSelector(selectCurrentUser)
+
+  const isBoardOwner = activeBoard?.ownerIds?.includes(currentUser?._id)
 
   return (
     <Box px={2} sx={
@@ -78,7 +85,7 @@ function BoardBar({ board }) {
       {/* Box User Group */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
         {/* Xử lý hiển thị nút Invite */}
-        <InviteBoardUser boardId={board._id} />
+        {isBoardOwner && <InviteBoardUser boardId={board._id} />}
         {/* Xử lý hiển thị nhóm người dùng */}
         <BoardUserGroup boardUsers={board.FE_allUsers} />
       </Box>
