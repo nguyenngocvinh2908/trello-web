@@ -18,6 +18,7 @@ import { toast } from 'react-toastify'
 import { usePopupState, bindTrigger, bindPopover } from 'material-ui-popup-state/hooks'
 import { EMAIL_RULE, EMAIL_RULE_MESSAGE, FIELD_REQUIRED_MESSAGE } from '~/utils/validators'
 import { inviteUserToBoardAPI } from '~/apis'
+import { socketIoInstance } from '~/socketClient'
 
 function InviteBoardUser({ boardId }) {
   const popupState = usePopupState({
@@ -36,13 +37,13 @@ function InviteBoardUser({ boardId }) {
   const submitInviteUserToBoard = (data) => {
     const { inviteeEmail } = data
     // Gọi API để gửi lời mời tham gia Board
-    inviteUserToBoardAPI({ inviteeEmail, boardId }).then(() => {
+    inviteUserToBoardAPI({ inviteeEmail, boardId }).then((invitation) => {
       handleClosePopover()
       toast.success('Invitation sent successfully!')
-    })
 
-    // Mời một người dùng vào board xong thì gửi emit sự kiên socket lên server để thông báo cho người dùng đó
-    //...
+      // Phát sự kiện real-time kèm đầy đủ dữ liệu
+      socketIoInstance.emit('FE_USER_INVITED_TO_BOARD', invitation)
+    })
   }
 
   return (

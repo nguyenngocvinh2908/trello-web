@@ -101,13 +101,7 @@ function CardUserGroup({ cardMemberIds = [], onUpdateCardMembers }) {
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         slotProps={{
           paper: {
-            sx: {
-              mt: 1,
-              borderRadius: '8px',
-              bgcolor: 'background.paper',
-              border: '1px solid',
-              borderColor: 'divider'
-            }
+            sx: { mt: 1 }
           }
         }}
       >

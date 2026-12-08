@@ -20,19 +20,21 @@ import { usePopupState, bindTrigger, bindPopover } from 'material-ui-popup-state
 import { useSelector, useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import {
+  addNotification,
   fetchInvitationsAPI,
   updateBoardInvitationAPI,
+  markInvitationsAsReadAPI,
   selectCurrentNotifications
 } from '~/redux/notifications/notificationsSlice'
+import { selectCurrentUser } from '~/redux/user/userSlice'
 import { BOARD_INVITATION_STATUS } from '~/utils/constants'
+import { socketIoInstance } from '~/socketClient'
 
 function Notifications() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const notifications = useSelector(selectCurrentNotifications)
-
-  // Trạng thái chấm đỏ báo có thông báo mới (sẽ bật lên khi nhận sự kiện Socket.io)
-  const [hasUnreadDot, setHasUnreadDot] = useState(false)
+  const currentUser = useSelector(selectCurrentUser)
 
   const popupState = usePopupState({
     variant: 'popover',
@@ -43,14 +45,31 @@ function Notifications() {
   // Tải danh sách lời mời khi AppBar được mount
   useEffect(() => {
     dispatch(fetchInvitationsAPI())
-  }, [dispatch])
+
+    const onReceiveNewInvitation = (invitation) => {
+      // Chỉ cập nhật thông báo nếu user đang đăng nhập chính là người được mời
+      if (invitation?.inviteeId === currentUser?._id) {
+        // 1. Đẩy bản ghi lời mời mới lên đầu danh sách trong Redux
+        dispatch(addNotification(invitation))
+      }
+    }
+
+    // Đăng ký lắng nghe sự kiện từ server
+    socketIoInstance.on('BE_USER_INVITED_TO_BOARD', onReceiveNewInvitation)
+
+    // Hủy đăng ký sự kiện khi unmount để tránh lặp listener gây nhân đôi thông báo
+    return () => {
+      socketIoInstance.off('BE_USER_INVITED_TO_BOARD', onReceiveNewInvitation)
+    }
+  }, [currentUser?._id, dispatch])
 
   // Số lượng lời mời đang chờ người dùng phản hồi
   const pendingCount = notifications?.filter((n) => n?.boardInvitation?.status === BOARD_INVITATION_STATUS.PENDING).length || 0
 
+  const unreadCount = notifications?.filter((n) => !n?.isRead).length || 0
   const handleOpenNotifications = (event) => {
     triggerProps.onClick(event)
-    setHasUnreadDot(false)
+    if (unreadCount > 0) dispatch(markInvitationsAsReadAPI())
   }
 
   // Gửi phản hồi Accept hoặc Reject lời mời tham gia Board
@@ -75,8 +94,7 @@ function Notifications() {
         >
           <Badge
             color="warning"
-            badgeContent={pendingCount > 0 ? pendingCount : null}
-            variant={pendingCount === 0 && hasUnreadDot ? 'dot' : 'standard'}
+            badgeContent={unreadCount > 0 ? unreadCount : null}
           >
             <NotificationsNoneIcon sx={{ color: 'white' }} />
           </Badge>
